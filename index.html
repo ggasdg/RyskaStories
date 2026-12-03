@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Marysia! 🎂✨</title>
+
+  <!-- Google Fonts: Fredoka for playful headings & Lora / Nunito for cozy storybook reading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lora:ital,wght@0,500;0,600;1,500&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Canvas Confetti for celebratory micro-interactions -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Fredoka"', 'cursive', 'sans-serif'],
+            serifStory: ['"Lora"', 'Georgia', 'serif'],
+            sansUi: ['"Nunito"', 'sans-serif'],
+          },
+          colors: {
+            creamPaper: '#FFFDF8',
+            warmGold: '#F6C453',
+            softBlush: '#FAD2E1',
+            pastelLavender: '#E2ECE9',
+            skyMist: '#DFE7FD',
+            inkCocoa: '#3D314A',
+            mutedPlum: '#6E5D7A',
+          },
+          boxShadow: {
+            storybook: '0 20px 45px -12px rgba(61, 49, 74, 0.14), 0 4px 16px -4px rgba(246, 196, 83, 0.22)',
+            pillBtn: '0 8px 20px -4px rgba(236, 114, 156, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom subtle storybook paper texture and animations */
+    body {
+      background: radial-gradient(circle at 15% 20%, #fde2e4 0%, transparent 45%),
+                  radial-gradient(circle at 85% 15%, #e2ece9 0%, transparent 45%),
+                  radial-gradient(circle at 50% 85%, #dfe7fd 0%, transparent 55%),
+                  #fff8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #3D314A;
+    }
+
+    /* Subtle dotted notebook / storybook page lines inside the card */
+    .storybook-paper {
+      background-color: #FFFDF8;
+      background-image: radial-gradient(#e7dcc8 0.85px, transparent 0.85px);
+      background-size: 22px 22px;
+    }
+
+    /* Smooth story transition classes */
+    .story-transition {
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .story-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    .story-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Gentle bobbing animation for floating cat companions */
+    @keyframes gentleWobble {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.04); }
+    }
+
+    .cat-floater {
+      position: fixed;
+      pointer-events: none; /* Never blocks clicks or text selection */
+      z-index: 5; /* Sits behind the main reading card (z-20) so text is always 100% legible */
+      user-select: none;
+      will-change: transform;
+      transition: opacity 0.6s ease;
+    }
+
+    .cat-inner {
+      animation: gentleWobble 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 6px 10px rgba(61, 49, 74, 0.14));
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Music equalizer bars animation */
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 15px; }
+    }
+    .eq-bar {
+      width: 3px;
+      background-color: #ec4899;
+      border-radius: 9999px;
+      animation: eqBounce 0.8s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .paused .eq-bar {
+      animation-play-state: paused;
+      height: 5px !important;
+    }
+  </style>
+</head>
+<body class="font-sansUi antialiased flex flex-col justify-between min-h-screen relative selection:bg-pink-200 selection:text-inkCocoa">
+
+  <!-- =====================================================================
+       BACKGROUND MUSIC ELEMENT
+       =====================================================================
+       HOW TO USE YOUR OWN MP3 FILE:
+       Replace the `src` URL below with your own MP3 file path (for example:
+       src="birthday-music.mp3" if placed in the same folder, or a direct URL).
+       If the MP3 cannot load or autoplay is blocked until a tap, the app also
+       includes a built-in Web Audio API gentle music-box lullaby fallback!
+  ====================================================================== -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="./music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Gentle Welcome Gift Overlay (ensures 100% reliable audio start on tap/click) -->
+  <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inkCocoa/40 backdrop-blur-sm transition-opacity duration-500">
+    <div class="bg-creamPaper border-2 border-amber-200 rounded-3xl max-w-md w-full p-7 sm:p-8 text-center shadow-2xl transform transition-all scale-100">
+      <div class="text-5xl mb-3 animate-bounce">🎁🐱✨</div>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-inkCocoa mb-2">
+        A Little Birthday Gift for Marysia!
+      </h2>
+      <p class="text-mutedPlum text-sm sm:text-base leading-relaxed mb-6">
+        Inside is a magical pocket storybook full of silly adventures starring <strong>you</strong>, accompanied by floating cats and cozy music.
+      </p>
+      <button id="open-gift-btn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-400 hover:from-pink-500 hover:to-amber-500 text-white font-display font-semibold text-lg shadow-pillBtn active:scale-95 transition-all cursor-pointer">
+        Open Your Storybook 📖🎶
+      </button>
+      <button id="open-silent-btn" class="mt-3 text-xs text-mutedPlum/80 hover:text-inkCocoa underline cursor-pointer">
+        Open without music
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Silly Cat Layer (Behind main content card, gently drifting near screen margins) -->
+  <div id="cat-stage" aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Top Bar with Music Control -->
+  <header class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-4 sm:pt-6 flex items-center justify-between">
+    <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-md border border-pink-200/70 px-3.5 py-1.5 rounded-full shadow-sm">
+      <span class="text-base">🎂</span>
+      <span class="font-display text-xs sm:text-sm font-semibold tracking-wide text-pink-600 uppercase">
+        Marysia's Birthday Edition
+      </span>
+    </div>
+
+    <!-- Music Toggle Pill -->
+    <button id="music-toggle-btn" aria-label="Toggle background music" class="group inline-flex items-center gap-2.5 bg-white/85 hover:bg-white backdrop-blur-md border border-amber-200 px-3.5 py-2 rounded-full shadow-sm hover:shadow transition-all cursor-pointer active:scale-95">
+      <div id="eq-indicator" class="flex items-end gap-0.5 h-4 paused">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </div>
+      <span id="music-status-text" class="text-xs sm:text-sm font-bold text-inkCocoa">
+        Play Music
+      </span>
+    </button>
+  </header>
+
+  <!-- Main Storybook Area -->
+  <main class="relative z-20 flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-10 w-full max-w-2xl mx-auto">
+
+    <!-- Festive Greeting Banner -->
+    <div class="text-center mb-5 sm:mb-7">
+      <h1 class="font-display text-3xl sm:text-5xl font-bold text-inkCocoa tracking-tight drop-shadow-sm">
+        Happy Birthday, <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500">Marysia!</span> 🎂✨
+      </h1>
+      <p class="text-mutedPlum text-xs sm:text-sm mt-1.5 font-medium">
+        A random silly tale chosen just for you today
+      </p>
+    </div>
+
+    <!-- Storybook Card -->
+    <article class="storybook-paper w-full rounded-3xl border-2 border-amber-200/80 shadow-storybook p-6 sm:p-10 relative overflow-hidden">
+      <!-- Decorative corner sparkles -->
+      <div class="absolute top-3 left-4 text-amber-300/80 text-lg select-none">✦</div>
+      <div class="absolute top-3 right-4 text-pink-300/80 text-lg select-none">✦</div>
+      <div class="absolute bottom-3 left-4 text-pink-300/80 text-lg select-none">✦</div>
+      <div class="absolute bottom-3 right-4 text-amber-300/80 text-lg select-none">✦</div>
+
+      <!-- Story Content Wrapper (animated on story switch) -->
+      <div id="story-container" class="story-transition story-visible">
+        <!-- Chapter Badge -->
+        <div class="flex items-center justify-center mb-4">
+          <span id="story-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-800 border border-amber-200/80">
+            Tale #1 • Whimsical Edition
+          </span>
+        </div>
+
+        <!-- Story Title -->
+        <h2 id="story-title" class="font-display text-2xl sm:text-3xl font-bold text-center text-inkCocoa leading-snug mb-5">
+          Loading Marysia's Adventure...
+        </h2>
+
+        <!-- Divider -->
+        <div class="flex items-center justify-center gap-2 mb-5 opacity-60">
+          <span class="h-px w-12 bg-amber-300 rounded-full"></span>
+          <span class="text-xs text-amber-500">🐾</span>
+          <span class="h-px w-12 bg-amber-300 rounded-full"></span>
+        </div>
+
+        <!-- Story Body -->
+        <div id="story-body" class="font-serifStory text-base sm:text-lg text-inkCocoa/95 leading-relaxed sm:leading-loose space-y-4 text-left sm:text-justify">
+          <!-- Paragraphs injected dynamically from JSON pool -->
+        </div>
+      </div>
+    </article>
+
+    <!-- Action Button Underneath Card -->
+    <div class="mt-6 sm:mt-8 flex flex-col items-center">
+      <button id="new-story-btn" class="group relative inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-gradient-to-r from-pink-500 via-rose-400 to-amber-400 hover:from-pink-600 hover:to-amber-500 text-white font-display font-semibold text-base sm:text-lg shadow-pillBtn hover:shadow-lg active:scale-95 transition-all cursor-pointer">
+        <span>Read Another Silly Story</span>
+        <span class="text-xl group-hover:rotate-12 transition-transform">🎲✨</span>
+      </button>
+      <span id="story-counter" class="text-[11px] sm:text-xs text-mutedPlum/80 mt-2.5 font-medium">
+        Story 1 of 10 in Marysia's Magical Book
+      </span>
+    </div>
+
+  </main>
+
+  <!-- Sweet Footer Signature from Bakr -->
+  <footer class="relative z-20 w-full py-4 px-4 text-center">
+    <p class="inline-block bg-white/70 backdrop-blur-sm border border-pink-100 px-4 py-1.5 rounded-full text-xs sm:text-sm text-mutedPlum font-semibold shadow-2xs">
+      Made with love for your birthday, from <span class="text-pink-600 font-bold">Bakr</span> 💛
+    </p>
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC (External stories.json Loader, Floating Cats, Audio)
+  ====================================================================== -->
+  <script>
+    (function () {
+      let stories = [];
+      let currentStoryIndex = -1;
+
+      // DOM References
+      const storyContainer = document.getElementById('story-container');
+      const storyBadge = document.getElementById('story-badge');
+      const storyTitle = document.getElementById('story-title');
+      const storyBody = document.getElementById('story-body');
+      const storyCounter = document.getElementById('story-counter');
+      const newStoryBtn = document.getElementById('new-story-btn');
+
+      // Normalize story items from stories.json so both { title, story } and { title, paragraphs } work seamlessly
+      function normalizeStories(rawData) {
+        const list = Array.isArray(rawData)
+          ? rawData
+          : Array.isArray(rawData?.stories)
+            ? rawData.stories
+            : [];
+
+        return list
+          .filter((item) => item && typeof item.title === 'string')
+          .map((item, idx) => {
+            let paragraphs = [];
+            if (Array.isArray(item.paragraphs)) {
+              paragraphs = item.paragraphs.filter((p) => typeof p === 'string' && p.trim().length > 0);
+            } else if (typeof item.story === 'string') {
+              paragraphs = item.story
+                .split(/\n\s*\n|\n/)
+                .map((p) => p.trim())
+                .filter(Boolean);
+            } else if (typeof item.content === 'string') {
+              paragraphs = item.content
+                .split(/\n\s*\n|\n/)
+                .map((p) => p.trim())
+                .filter(Boolean);
+            }
+
+            return {
+              id: item.id ?? idx + 1,
+              tag: item.tag || item.category || 'Whimsical Edition',
+              title: item.title.trim(),
+              paragraphs: paragraphs.length > 0 ? paragraphs : ['A wonderful birthday adventure starring Marysia!'],
+            };
+          });
+      }
+
+      // Pick a random index different from currentStoryIndex
+      function getNextRandomIndex() {
+        if (stories.length <= 1) return 0;
+        let nextIndex;
+        do {
+          nextIndex = Math.floor(Math.random() * stories.length);
+        } while (nextIndex === currentStoryIndex);
+        return nextIndex;
+      }
+
+      // Safely create paragraph elements without HTML injection
+      function setStoryParagraphs(paragraphs) {
+        storyBody.innerHTML = '';
+        paragraphs.forEach((text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          storyBody.appendChild(p);
+        });
+      }
+
+      // Render a story with smooth fade/slide transition
+      function renderStory(index, animate = true) {
+        const story = stories[index];
+        if (!story) return;
+
+        const updateDOM = () => {
+          storyBadge.textContent = `Tale #${story.id} • ${story.tag}`;
+          storyTitle.textContent = story.title;
+          setStoryParagraphs(story.paragraphs);
+          storyCounter.textContent = `Tale ${index + 1} of ${stories.length} in Marysia's Magical Book`;
+        };
+
+        if (!animate) {
+          updateDOM();
+          currentStoryIndex = index;
+          return;
+        }
+
+        storyContainer.classList.remove('story-visible');
+        storyContainer.classList.add('story-hidden');
+
+        setTimeout(() => {
+          updateDOM();
+          currentStoryIndex = index;
+          storyContainer.classList.remove('story-hidden');
+          storyContainer.classList.add('story-visible');
+        }, 280);
+      }
+
+      // Show friendly loading state while fetching stories.json
+      function showLoadingState() {
+        storyBadge.textContent = 'Opening Storybook...';
+        storyTitle.textContent = "Gathering Marysia's Adventures...";
+        setStoryParagraphs(['Flipping through the magical pages of stories.json...']);
+        storyCounter.textContent = 'Loading tales...';
+        newStoryBtn.disabled = true;
+        newStoryBtn.classList.add('opacity-60', 'cursor-not-allowed');
+      }
+
+      // Show helpful message if stories.json cannot be loaded
+      function showLoadError(errorMsg) {
+        storyBadge.textContent = 'Storybook Paused';
+        storyTitle.textContent = 'Could Not Open stories.json';
+        setStoryParagraphs([
+          'Make sure a valid stories.json file is placed in the same folder as this webpage.',
+          'Tip: If you opened this HTML file directly from your computer (file://), modern browsers block fetching local JSON files for security. Serve the folder using a local web server (like VS Code Live Server, "npx serve", or "python -m http.server") or host both files online!',
+          `Technical detail: ${errorMsg}`
+        ]);
+        storyCounter.textContent = 'Waiting for stories.json';
+        newStoryBtn.disabled = true;
+        newStoryBtn.classList.add('opacity-60', 'cursor-not-allowed');
+      }
+
+      // Fetch stories asynchronously from ./stories.json
+      async function loadStoriesFromJson() {
+        showLoadingState();
+        try {
+          const response = await fetch('./stories.json', { cache: 'no-cache' });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} (${response.statusText || 'Not Found'})`);
+          }
+          const rawData = await response.json();
+          stories = normalizeStories(rawData);
+
+          if (stories.length === 0) {
+            throw new Error('stories.json was loaded, but it contains no valid stories.');
+          }
+
+          newStoryBtn.disabled = false;
+          newStoryBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+          renderStory(getNextRandomIndex(), false);
+        } catch (err) {
+          console.error('Failed to load stories.json:', err);
+          showLoadError(err.message || 'Unknown fetch error');
+        }
+      }
+
+      // Trigger celebratory pastel confetti burst
+      function triggerSparkles() {
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 45,
+            spread: 65,
+            origin: { y: 0.72 },
+            colors: ['#F472B6', '#FBBF24', '#A78BFA', '#60A5FA', '#34D399'],
+            disableForReducedMotion: true,
+          });
+        }
+      }
+
+      // Kick off external JSON load on page visit
+      loadStoriesFromJson();
+
+      // Handle "New Story" button click
+      newStoryBtn.addEventListener('click', () => {
+        if (stories.length === 0) return;
+        const nextIdx = getNextRandomIndex();
+        renderStory(nextIdx, true);
+        triggerSparkles();
+      });
+
+      // =====================================================================
+      // 2. FLOATING SILLY CAT GIFS (Edge-biased so text is never covered)
+      // =====================================================================
+      const catStage = document.getElementById('cat-stage');
+
+      // Curated silly cat GIFs with inline SVG animated cat fallback if offline
+      const catAssets = [
+        'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif',       // Typing cat
+        'https://media.giphy.com/media/mlvseq9yvZhba/giphy.gif',      // Filing nails cat
+        'https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif', // Cute waving/happy cat
+        'https://media.giphy.com/media/VbnUQpnihPSIgIXuZv/giphy.gif', // Glasses cat
+        'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExczJxZ3cwMjlsM3p4NmQ1bHpna2x6dmk3ajN6Mmcwc2FhdXRxcWU1diZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3I8H8VvG9D7FRqd92Q/giphy.gif',      // Silly computer cat
+        'https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif',     // Wiggle cat
+      ];
+
+      // Cute inline SVG cat fallback in case an external GIF fails to load
+      const fallbackCatSvg = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="54" r="34" fill="#FFE4E6" stroke="#F472B6" stroke-width="4"/>
+          <polygon points="22,34 30,10 44,26" fill="#FFE4E6" stroke="#F472B6" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="78,34 70,10 56,26" fill="#FFE4E6" stroke="#F472B6" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="38" cy="50" r="4.5" fill="#3D314A"/>
+          <circle cx="62" cy="50" r="4.5" fill="#3D314A"/>
+          <polygon points="47,57 53,57 50,61" fill="#F472B6"/>
+          <path d="M43 64 Q50 70 57 64" fill="none" stroke="#3D314A" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `)}`;
+
+      const floaters = [];
+      const isMobile = window.innerWidth < 640;
+      const catCount = isMobile ? 5 : 6;
+
+      function createFloatingCats() {
+        catStage.innerHTML = '';
+        floaters.length = 0;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const size = vw < 640 ? 52 : 70; // Kept small & non-intrusive
+
+        for (let i = 0; i < catCount; i++) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'cat-floater opacity-85 sm:opacity-90';
+          wrapper.style.width = `${size}px`;
+          wrapper.style.height = `${size}px`;
+
+          const inner = document.createElement('div');
+          inner.className = 'cat-inner w-full h-full bg-white/60 border border-pink-200/70';
+          inner.style.animationDelay = `${(i * 0.6).toFixed(1)}s`;
+
+          const img = document.createElement('img');
+          img.src = catAssets[i % catAssets.length];
+          img.alt = 'Silly birthday cat';
+          img.className = 'w-full h-full object-cover';
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = fallbackCatSvg;
+          };
+
+          inner.appendChild(img);
+          wrapper.appendChild(inner);
+          catStage.appendChild(wrapper);
+
+          // Spawn cats along the left/right edges or top/bottom margins
+          const spawnOnLeft = i % 2 === 0;
+          const marginBand = Math.max(40, vw * 0.16);
+          const x = spawnOnLeft
+            ? Math.random() * Math.max(20, marginBand - size)
+            : vw - size - Math.random() * Math.max(20, marginBand - size);
+          const y = 60 + Math.random() * Math.max(100, vh - size - 110);
+
+          // Slow, dreamy drift velocity
+          const speed = 0.22 + Math.random() * 0.25;
+          const angle = Math.random() * Math.PI * 2;
+
+          floaters.push({
+            el: wrapper,
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size,
+          });
+        }
+      }
+
+      function animateCats() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        // Define a gentle "safe reading zone" in the middle of the screen
+        // so floating cats bounce off the margins and never cover Marysia's story text!
+        const cardSafeWidth = Math.min(640, vw * 0.72);
+        const safeLeft = (vw - cardSafeWidth) / 2;
+        const safeRight = safeLeft + cardSafeWidth;
+        const safeTop = vh * 0.22;
+        const safeBottom = vh * 0.78;
+
+        for (const cat of floaters) {
+          cat.x += cat.vx;
+          cat.y += cat.vy;
+
+          // Bounce off outer screen edges
+          if (cat.x <= 6) {
+            cat.x = 6;
+            cat.vx = Math.abs(cat.vx);
+          } else if (cat.x + cat.size >= vw - 6) {
+            cat.x = vw - cat.size - 6;
+            cat.vx = -Math.abs(cat.vx);
+          }
+
+          if (cat.y <= 54) {
+            cat.y = 54;
+            cat.vy = Math.abs(cat.vy);
+          } else if (cat.y + cat.size >= vh - 46) {
+            cat.y = vh - cat.size - 46;
+            cat.vy = -Math.abs(cat.vy);
+          }
+
+          // Gently nudge away if entering the central reading card zone on wider screens
+          if (vw >= 768) {
+            const catCenterX = cat.x + cat.size / 2;
+            const catCenterY = cat.y + cat.size / 2;
+            if (
+              catCenterX > safeLeft &&
+              catCenterX < safeRight &&
+              catCenterY > safeTop &&
+              catCenterY < safeBottom
+            ) {
+              if (catCenterX < vw / 2) {
+                cat.vx = -Math.abs(cat.vx);
+                cat.x -= 1.2;
+              } else {
+                cat.vx = Math.abs(cat.vx);
+                cat.x += 1.2;
+              }
+            }
+          }
+
+          cat.el.style.transform = `translate3d(${cat.x.toFixed(1)}px, ${cat.y.toFixed(1)}px, 0)`;
+        }
+
+        requestAnimationFrame(animateCats);
+      }
+
+      createFloatingCats();
+      requestAnimationFrame(animateCats);
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(createFloatingCats, 250);
+      });
+
+      // =====================================================================
+      // 3. BACKGROUND MUSIC CONTROLLER (MP3 + Web Audio Lullaby Fallback)
+      // =====================================================================
+      const bgAudio = document.getElementById('bg-music');
+      const musicToggleBtn = document.getElementById('music-toggle-btn');
+      const musicStatusText = document.getElementById('music-status-text');
+      const eqIndicator = document.getElementById('eq-indicator');
+      const welcomeModal = document.getElementById('welcome-modal');
+      const openGiftBtn = document.getElementById('open-gift-btn');
+      const openSilentBtn = document.getElementById('open-silent-btn');
+
+      bgAudio.volume = 0.45;
+
+      let isPlaying = false;
+      let usingFallbackSynth = false;
+      let audioCtx = null;
+      let synthInterval = null;
+
+      // Gentle Web Audio API Music-Box Melody Fallback (plays a sweet looping Happy Birthday / lullaby motif if MP3 is offline/blocked)
+      function startSynthLullaby() {
+        if (synthInterval) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        // Sweet music-box notes (Hz) - gentle birthday & twinkle motif
+        const melody = [
+          { f: 523.25, d: 0.4 }, // C5
+          { f: 523.25, d: 0.4 }, // C5
+          { f: 587.33, d: 0.8 }, // D5
+          { f: 523.25, d: 0.8 }, // C5
+          { f: 698.46, d: 0.8 }, // F5
+          { f: 659.25, d: 1.2 }, // E5
+          { f: 523.25, d: 0.4 }, // C5
+          { f: 523.25, d: 0.4 }, // C5
+          { f: 587.33, d: 0.8 }, // D5
+          { f: 523.25, d: 0.8 }, // C5
+          { f: 783.99, d: 0.8 }, // G5
+          { f: 698.46, d: 1.2 }, // F5
+        ];
+
+        let noteIdx = 0;
+
+        function playNextNote() {
+          if (!isPlaying || !usingFallbackSynth || !audioCtx) return;
+          const note = melody[noteIdx % melody.length];
+          noteIdx++;
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note.f, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + note.d + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + note.d + 0.4);
+        }
+
+        playNextNote();
+        synthInterval = setInterval(playNextNote, 650);
+      }
+
+      function stopSynthLullaby() {
+        if (synthInterval) {
+          clearInterval(synthInterval);
+          synthInterval = null;
+        }
+      }
+
+      function updateMusicUI(playing) {
+        isPlaying = playing;
+        if (playing) {
+          musicStatusText.textContent = 'Music On';
+          eqIndicator.classList.remove('paused');
+        } else {
+          musicStatusText.textContent = 'Play Music';
+          eqIndicator.classList.add('paused');
+        }
+      }
+
+      async function playBackgroundMusic() {
+        try {
+          await bgAudio.play();
+          usingFallbackSynth = false;
+          stopSynthLullaby();
+          updateMusicUI(true);
+        } catch (err) {
+          // If external MP3 fails to load or is blocked, seamlessly activate music-box fallback
+          usingFallbackSynth = true;
+          startSynthLullaby();
+          updateMusicUI(true);
+        }
+      }
+
+      function pauseBackgroundMusic() {
+        bgAudio.pause();
+        stopSynthLullaby();
+        updateMusicUI(false);
+      }
+
+      // Toggle button click
+      musicToggleBtn.addEventListener('click', () => {
+        if (isPlaying) {
+          pauseBackgroundMusic();
+        } else {
+          playBackgroundMusic();
+        }
+      });
+
+      // Dismiss welcome modal helper
+      function closeWelcomeModal(withMusic) {
+        welcomeModal.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          welcomeModal.style.display = 'none';
+        }, 450);
+
+        triggerSparkles();
+        if (withMusic) {
+          playBackgroundMusic();
+        }
+      }
+
+      openGiftBtn.addEventListener('click', () => closeWelcomeModal(true));
+      openSilentBtn.addEventListener('click', () => closeWelcomeModal(false));
+
+      // Also attempt gentle background autoplay if browser permits it right away
+      bgAudio.play()
+        .then(() => {
+          updateMusicUI(true);
+        })
+        .catch(() => {
+          // Expected on browsers requiring interaction; handled cleanly by the "Open Your Storybook" button!
+        });
+    })();
+  </script>
+</body>
+</html>
